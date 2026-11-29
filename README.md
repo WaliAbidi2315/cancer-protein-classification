@@ -1,95 +1,168 @@
-# Predicting Cancer Association in Human Proteins
+# Cancer Protein Classification
 
-**Group J | Introduction to Machine Learning | BS Analytics and Sustainability Studies, 2024–28 (5th semester)**
+<div align="center">
 
-A supervised machine-learning study exploring whether cancer-associated human proteins can be distinguished from proteins with no recorded disease annotation using structural, molecular, protein–protein interaction, and functional annotations.
+<img src="assets/cover.svg" width="100%" alt="Cancer protein classification banner"/>
+
+### Wali Abidi · Machine Learning & Bioinformatics Portfolio
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![pandas](https://img.shields.io/badge/pandas-data-150458)](https://pandas.pydata.org/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E)](https://scikit-learn.org/) [![XGBoost](https://img.shields.io/badge/XGBoost-boosting-337AB7)](https://xgboost.ai/) [![CatBoost](https://img.shields.io/badge/CatBoost-modeling-FFCC00)](https://catboost.ai/) [![SHAP](https://img.shields.io/badge/SHAP-explainability-7B61A8)](https://shap.readthedocs.io/)
+
+**Predicting cancer association in human proteins using structural, functional, and protein–protein interaction annotations.**
+
+[Portfolio page](https://waliabidi2315.github.io/cancer-protein-classification/) · [Repository](https://github.com/WaliAbidi2315/cancer-protein-classification)
+
+</div>
+
+---
+
+## Overview
+This academic bioinformatics study explores whether intrinsic protein characteristics—molecular structure, functional-site annotations, and protein–protein interaction signals—can distinguish cancer-associated proteins from other reviewed human proteins. It combines UniProt Swiss-Prot records with BioGRID references and engineers numeric predictors for supervised binary classification.
 
 ## Research question
-Can cancer-associated proteins be distinguished from non-cancer-associated proteins using their structural, molecular, protein–protein interaction, and functional features?
+> Can cancer-associated human proteins be distinguished using structural, molecular, functional, and interaction-related features, without using disease-description text or drug/clinical literature signals as model predictors?
 
-## Project overview
-- Curated reviewed Swiss-Prot records from UniProt and merged BioGRID interaction annotations.
-- Final cohort reported in the project: **15,697 proteins** — 618 cancer-associated (3.94%) and 15,079 with no recorded disease annotation (96.06%). Non-cancer disease records were excluded.
-- Engineered **26 numeric features** spanning protein size/composition, secondary structure, experimental 3D structures, interaction patterns, binding/regulatory and functional annotations.
-- Stratified train/test split and training-fold-only scaling; 5-fold stratified cross-validation.
-- Threshold selection performed on out-of-fold training predictions, targeting 80% cancer recall.
-- Models: Random baseline, Logistic Regression, Decision Tree, RBF SVM, XGBoost, and CatBoost.
-- Evaluation: ROC-AUC, PR-AUC, sensitivity/recall, specificity, precision, F1, confusion matrices, ROC curves, feature importance and SHAP interpretation.
+## Highlights
+- **Curation:** Reviewed Swiss-Prot protein records and merged annotation exports with BioGRID references.
+- **Leakage control:** Disease annotations used to construct the target are removed from predictors; drug/clinical literature-biased fields are excluded.
+- **Feature engineering:** Custom parsers convert annotation text into counts, residue spans, normalized fractions, indicators, and transformed numeric variables.
+- **Four feature configurations:** Structure-only, structure + mass + BioGRID, function + BioGRID, and combined features.
+- **Class imbalance:** Inverse class weighting for the rare cancer-associated class.
+- **Models:** Logistic Regression, RBF SVM, XGBoost, CatBoost, plus a random baseline.
+- **Threshold study:** Lowered probability cutoff (0.30 in handoff report) to emphasize sensitivity.
+- **Interpretability:** Feature importance and SHAP-style attribution.
 
-## Reported results (from the project report)
-- Logistic Regression: highest test ROC-AUC (**0.8063**).
-- CatBoost: highest test average precision / PR-AUC (**0.2546**).
-- XGBoost: highest test recall (**77.42%**).
+## Pipeline
+<p align="center"><img src="assets/pipeline.svg" alt="Cancer protein classification workflow" width="100%"/></p>
+1. Load and inspect UniProt TSVs and BioGRID references.
+2. Filter reviewed Swiss-Prot proteins and inspect missingness/duplicates.
+3. Build binary cancer-association labels from disease annotations, then exclude source text from predictors.
+4. Parse structural, mass, function, binding-site, regulatory and interaction fields into numeric features.
+5. Stratified 80/20 split (seed 42); fit preprocessing on training only.
+6. Benchmark LR, RBF SVM, XGBoost and CatBoost with class-imbalance handling.
+7. Evaluate ROC-AUC, precision, recall/sensitivity, specificity, F1 and confusion matrices; examine threshold 0.30.
+8. Interpret using feature importance and SHAP.
 
-These are study-specific results, not evidence of causal biology or clinical utility. Please refer to the included report and rerun the notebook to validate results in your environment.
+## Cohort note
+The handoff report describes **20,429 reviewed proteins**, including **618 cancer-associated (3.03%)** and **19,811 non-cancer (96.97%)**. The notebook/previous README also reports **15,697 proteins** (618 positive and 15,079 negative). These cohort counts conflict; the exact dataset snapshot and metrics should be reconciled and rerun before claiming reproducibility.
 
-## Repository structure
-The repository follows a consistent research-project layout inspired by the microloan default-risk analysis repository, separating data, notebooks, reusable code, outputs, documentation, and tests.
+## Feature engineering
+| Feature configuration | Count | Includes |
+|---|---:|---|
+| Structure only | 22 | Protein length, secondary-structure counts/spans/fractions, structured/unstructured features and 3D structure indicators |
+| Structure + mass + BioGRID | 27 | Structural set, molecular mass transformations and BioGRID presence/count |
+| Function + BioGRID | 23 | PPI signals, BioGRID, subunit state, DNA binding, binding/active sites, enzyme, pathway and regulatory features |
+| Combined | 48 | Integrated structure, mass, function and interaction predictors |
 
+Examples include log-length, helix/beta/turn segment counts and fractions, 3D/PDB indicators, log-mass, average residue mass, PPI degree, BioGRID ID count, binding/active-site counts and functional-site density.
+
+## Reported model results (combined 48-feature set; threshold 0.30)
+| Model | ROC-AUC | Accuracy | Precision | Recall | Specificity | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | **0.7779** | 0.4422 | 0.0471 | **90.32%** | 42.78% | 0.0895 |
+| XGBoost | 0.7265 | 0.7019 | 0.0610 | 61.29% | 70.47% | 0.1109 |
+| CatBoost | 0.7242 | 0.7183 | 0.0652 | 62.10% | **72.14%** | **0.1180** |
+| RBF SVM | 0.7047 | 0.9697 | 0.0000 | 0.00% | 100.00% | 0.0000 |
+
+**Interpretation:** Logistic Regression showed the best reported ranking and sensitivity at this cutoff. CatBoost/XGBoost had more specificity and precision but lower recall. SVM had zero recall at the 0.30 threshold in this reported run. Very low precision reflects the highly imbalanced positive class; these are experiment-specific results and must be validated against the current notebook/data.
+
+## Key takeaways
+- Combined feature sets performed better by reported ROC-AUC than individual feature configurations.
+- A sensitivity-focused threshold catches more positive cases but also flags many non-cancer proteins.
+- Reported importance highlighted protein architecture, mass/length, PPI/BioGRID signals, subunit information, and functional-site density.
+- Annotation completeness may introduce research-attention bias.
+
+## Dataset files
+The data sources are UniProt human-protein TSV exports and BioGRID interaction/reference data. Expected files include:
+- `structure.tsv` — structure annotations and disease text for target creation
+- `structure_function.tsv` — extended structural/functional annotations
+- `structure_and_biogrid.tsv` — mass and BioGRID reference fields
+
+The README was updated to reflect your note that the datasets are uploaded. However, **the GitHub API listing I checked still did not show these TSV files in `data/raw/`**—only the folder README. Please verify the upload is visible in the repository before relying on this statement. Dataset redistribution/licensing should also be checked before publishing.
+
+## Technology stack
+| Tool | Purpose |
+|---|---|
+| Python | Data processing and modeling |
+| pandas | TSV ingestion, cleaning, joins and feature preparation |
+| NumPy | Numerical transformations |
+| scikit-learn | Splits, scaling, baselines, LR/SVM, metrics and validation |
+| XGBoost | Boosted-tree model |
+| CatBoost | Boosted-tree model and importance analysis |
+| SHAP | Model attribution/interpretability |
+| Matplotlib / Seaborn | Charts and exploratory visualization |
+| Jupyter Notebook / Google Colab | Analysis and experiment environment |
+
+## Repository layout
 ```text
-.
-├── assets/                     # Images and project assets
+cancer-protein-classification/
+├── assets/
+│   ├── cover.svg                 # README banner
+│   └── pipeline.svg              # Project workflow illustration
 ├── data/
-│   ├── raw/                    # Original source files (not tracked)
-│   │   └── README.md
-│   └── processed/               # Derived datasets (not tracked)
-├── docs/                        # Project documentation
+│   ├── raw/                      # Source TSVs
+│   └── processed/                 # Derived data
+├── docs/
+│   └── index.html                # Portfolio page
 ├── notebooks/
 │   └── cancer_protein_classification.ipynb
 ├── reports/
-│   ├── figures/                 # Exported figures
-│   ├── tables/                  # Exported result tables
+│   ├── figures/                   # Generated visualizations
+│   ├── tables/                     # Exported results
 │   └── Group_J_Mini_Project_Report.pdf
-├── src/                          # Reusable project scripts (refactor target)
-├── tests/                         # Test files
+├── src/                            # Reusable scripts (refactor target)
+├── tests/                           # Tests
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-## Data
-The two input files supplied with the project are large TSVs and are intentionally not included in this repository: they can make Git clones unnecessarily large. Place them locally in `data/raw/`:
-
-1. `structure_function.tsv` — UniProt structural/functional protein annotations
-2. `structure_and_biogrid.tsv` — BioGRID interaction annotations
-
-The original notebook currently uses a Google Drive/Colab file-search helper. For local execution, update its `BASE_DIR` and input paths to `data/raw/` (or use the notebook's candidate filename discovery). Keep source datasets out of version control unless you have checked their license, redistribution terms, and repository size.
-
-## Quick start
-
-### 1. Clone and set up
+## Run locally
 ```bash
 git clone https://github.com/WaliAbidi2315/cancer-protein-classification.git
 cd cancer-protein-classification
 python -m venv .venv
 # Windows PowerShell
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 # macOS / Linux
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
-
-### 2. Add datasets
-Place both TSV files in `data/raw/`.
-
-### 3. Run the notebook
+Place required TSV files in `data/raw/` (or adjust notebook data-loading paths). The notebook currently contains Google Drive/Colab-oriented loading cells, so local execution may require changing `BASE_DIR` and file discovery. Launch:
 ```bash
 jupyter notebook notebooks/cancer_protein_classification.ipynb
 ```
 
-> **Reproducibility note:** The notebook uses a fixed random seed and stratified validation. Dependencies, dataset versions, source access dates, and environment versions should be recorded before claiming exact reproduction.
+## Reproducibility
+- Random seed reported as 42.
+- Stratified 80/20 train/test split.
+- StandardScaler fit on training data only for scale-sensitive models.
+- Class weights used to address imbalance.
+- Handoff report describes OOF training-prediction threshold selection; verify this is implemented in the notebook before rerunning.
+- Record dataset version/access date and reconcile cohort-size discrepancies.
 
-## Limitations and responsible use
-- The positive cancer-associated class is small (3.94%), so imbalance-aware metrics and threshold choices matter.
-- Disease labels depend on curated database annotations and keyword filtering; annotation coverage and label noise are possible.
-- Associations in this model do not establish causal mechanisms.
-- This project is a research/educational prototype and is **not** intended for clinical decisions, diagnosis, or treatment.
+## Limitations & responsible use
+1. **Class imbalance:** Cancer-associated proteins are a small minority; precision and false-positive burden matter.
+2. **Annotation bias:** Proteins studied more extensively may have richer annotations.
+3. **Label noise:** Disease-keyword classification can misclassify records or miss associations.
+4. **No causality:** Predictive associations do not establish biological mechanisms.
+5. **Not clinical:** Educational research only; not suitable for diagnosis, prognosis, treatment, or clinical decisions.
+
+## Future work
+- Add protein-domain and post-translational-modification features.
+- Expand BioGRID identifiers into network-topology measures.
+- Resolve cohort count, feature-count and metric discrepancies between documents.
+- Run repeated stratified CV with mean/variance; calibrate and tune thresholds on validation data.
+- Test on independent data and investigate annotation bias.
 
 ## Team
 - Boopalan M.S.
 - Sherick
 - Wali Abidi
 
-## Citation / acknowledgement
-This repository packages the Group J course project notebook and report. Dataset attribution and redistribution requirements should be checked against UniProt and BioGRID before publishing raw data.
+## Acknowledgements
+Data sources: UniProt and BioGRID. Check source citations and redistribution terms when sharing datasets.
+
+---
+<div align="center">Academic ML and bioinformatics project · Portfolio</div>
