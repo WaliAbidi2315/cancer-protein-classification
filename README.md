@@ -27,9 +27,9 @@ This academic bioinformatics study explores whether intrinsic protein characteri
 - **Leakage control:** Disease annotations used to construct the target are removed from predictors; drug/clinical literature-biased fields are excluded.
 - **Feature engineering:** Custom parsers convert annotation text into counts, residue spans, normalized fractions, indicators, and transformed numeric variables.
 - **Four feature configurations:** Structure-only, structure + mass + BioGRID, function + BioGRID, and combined features.
-- **Class imbalance:** Inverse class weighting for the rare cancer-associated class.
+- **Class imbalance remedy:** The final cohort is 24.4:1 (15,079 non-cancer vs. 618 cancer-associated proteins). The pipeline uses inverse-frequency class weighting—`class_weight="balanced"` for Logistic Regression and RBF SVM, and `auto_class_weights="Balanced"` for CatBoost—without synthetic oversampling. Stratified splitting and 5-fold stratified CV preserve class proportions. Thresholds are tuned using out-of-fold training predictions to target 80% cancer recall.
 - **Models:** Logistic Regression, RBF SVM, XGBoost, CatBoost, plus a random baseline.
-- **Threshold study:** Lowered probability cutoff (0.30 in handoff report) to emphasize sensitivity.
+- **Threshold study:** Model-specific thresholds selected using out-of-fold training predictions to target 80% cancer recall.
 - **Interpretability:** Feature importance and SHAP-style attribution.
 
 ## Pipeline
@@ -43,8 +43,10 @@ This academic bioinformatics study explores whether intrinsic protein characteri
 7. Evaluate ROC-AUC, precision, recall/sensitivity, specificity, F1 and confusion matrices; examine threshold 0.30.
 8. Interpret using feature importance and SHAP.
 
-## Cohort note
-The handoff report describes **20,429 reviewed proteins**, including **618 cancer-associated (3.03%)** and **19,811 non-cancer (96.97%)**. The notebook/previous README also reports **15,697 proteins** (618 positive and 15,079 negative). These cohort counts conflict; the exact dataset snapshot and metrics should be reconciled and rerun before claiming reproducibility.
+## Class imbalance and remedy
+The notebook's final cohort contains **15,697 proteins**: **15,079 non-cancer (96.06%)** and **618 cancer-associated (3.94%)**, a roughly **24.4:1** imbalance. The pipeline addresses this using **inverse-frequency class weighting rather than synthetic resampling**: `class_weight="balanced"` in Logistic Regression and RBF SVM, and `auto_class_weights="Balanced"` in CatBoost. The project also uses a stratified train/test split and 5-fold stratified cross-validation. To avoid selecting a threshold from the held-out test data, probability thresholds are tuned on out-of-fold training predictions to target **80% cancer recall**. This recall-first target deliberately trades false positives for fewer missed positive-class cases; precision and specificity are reported alongside recall.
+
+**Cohort discrepancy:** another report snapshot cites 20,429 reviewed proteins (618 cancer-associated, 3.03%). The notebook's final cohort is 15,697 after excluding non-cancer disease records. Use the final notebook cohort figures for the imbalance discussion and reconcile the older report snapshot before publication.
 
 ## Feature engineering
 | Feature configuration | Count | Includes |
