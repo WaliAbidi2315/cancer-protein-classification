@@ -1,7 +1,5 @@
-# Dataset files (local only)
+# Raw source datasets
 
-Place the two original TSV files in this folder:
-- `structure_function.tsv`
-- `structure_and_biogrid.tsv`
+This directory is intended to contain the source TSV datasets used by the cancer-protein classification notebook. The expected inputs are `structure.tsv`, `structure_function.tsv`, and `structure_and_biogrid.tsv` (depending on which feature-set experiment is being run).
 
-The large data files are excluded from Git by `.gitignore`. Before publishing, review the original data providers' terms and cite UniProt and BioGRID in the project documentation.
+The README and notebook currently refer to more than one cohort count. Please confirm that the uploaded files match the dataset version used for the reported results before reproducing the metrics.
