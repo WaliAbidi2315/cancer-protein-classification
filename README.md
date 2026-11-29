@@ -33,7 +33,7 @@ This academic bioinformatics study explores whether intrinsic protein characteri
 - **Interpretability:** Feature importance and SHAP-style attribution.
 
 ## Pipeline
-<p align="center"><img src="assets/pipeline.svg" alt="Cancer protein classification workflow" width="100%"/></p>
+![Cancer protein classification pipeline — stratified train/test branching, class weighting, cross-validation, OOF threshold selection and final evaluation](https://raw.githubusercontent.com/WaliAbidi2315/cancer-protein-classification/main/assets/pipeline.svg)
 1. Load and inspect UniProt TSVs and BioGRID references.
 2. Filter reviewed Swiss-Prot proteins and inspect missingness/duplicates.
 3. Build binary cancer-association labels from disease annotations, then exclude source text from predictors.
