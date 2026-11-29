@@ -24,41 +24,46 @@ Can cancer-associated proteins be distinguished from non-cancer-associated prote
 These are study-specific results, not evidence of causal biology or clinical utility. Please refer to the included report and rerun the notebook to validate results in your environment.
 
 ## Repository structure
+The repository follows a consistent research-project layout inspired by the microloan default-risk analysis repository, separating data, notebooks, reusable code, outputs, documentation, and tests.
+
 ```text
 .
+├── assets/                     # Images and project assets
 ├── data/
-│   ├── raw/                  # Place source TSV datasets here (not tracked by Git)
-│   └── processed/              # Derived datasets (not tracked)
+│   ├── raw/                    # Original source files (not tracked)
+│   │   └── README.md
+│   └── processed/               # Derived datasets (not tracked)
+├── docs/                        # Project documentation
 ├── notebooks/
 │   └── cancer_protein_classification.ipynb
 ├── reports/
-│   ├── figures/                # Exported plots
-│   ├── tables/                 # Exported result tables
+│   ├── figures/                 # Exported figures
+│   ├── tables/                  # Exported result tables
 │   └── Group_J_Mini_Project_Report.pdf
-├── src/                        # Reusable scripts (next refactor target)
-├── docs/                        # Project documentation / website files
+├── src/                          # Reusable project scripts (refactor target)
+├── tests/                         # Test files
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
 ## Data
-The two input files supplied with the project are large TSVs and are intentionally not included in this lightweight GitHub starter package: they can make Git clones unnecessarily large. Put the files in `data/raw/` locally:
+The two input files supplied with the project are large TSVs and are intentionally not included in this repository: they can make Git clones unnecessarily large. Place them locally in `data/raw/`:
 
 1. `structure_function.tsv` — UniProt structural/functional protein annotations
 2. `structure_and_biogrid.tsv` — BioGRID interaction annotations
 
-The original notebook currently uses a Google Drive/Colab file-search helper. For local execution, update its `BASE_DIR` and input paths to `data/raw/` (or use the notebook's candidate filename discovery). Keep these source datasets out of version control unless you have checked their license, redistribution terms, and repository size.
+The original notebook currently uses a Google Drive/Colab file-search helper. For local execution, update its `BASE_DIR` and input paths to `data/raw/` (or use the notebook's candidate filename discovery). Keep source datasets out of version control unless you have checked their license, redistribution terms, and repository size.
 
 ## Quick start
 
 ### 1. Clone and set up
 ```bash
-git clone https://github.com/<YOUR-USERNAME>/cancer-protein-classification.git
+git clone https://github.com/WaliAbidi2315/cancer-protein-classification.git
 cd cancer-protein-classification
 python -m venv .venv
 # Windows PowerShell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 # macOS / Linux
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -66,20 +71,20 @@ pip install -r requirements.txt
 ```
 
 ### 2. Add datasets
-Place both TSVs under `data/raw/`.
+Place both TSV files in `data/raw/`.
 
 ### 3. Run the notebook
 ```bash
 jupyter notebook notebooks/cancer_protein_classification.ipynb
 ```
 
-> **Reproducibility note:** The notebook uses a fixed random seed and stratified validation. Dependencies and dataset versions, data-source access dates, and exact environment versions should be recorded before claiming exact reproduction.
+> **Reproducibility note:** The notebook uses a fixed random seed and stratified validation. Dependencies, dataset versions, source access dates, and environment versions should be recorded before claiming exact reproduction.
 
 ## Limitations and responsible use
 - The positive cancer-associated class is small (3.94%), so imbalance-aware metrics and threshold choices matter.
 - Disease labels depend on curated database annotations and keyword filtering; annotation coverage and label noise are possible.
 - Associations in this model do not establish causal mechanisms.
-- The model is a research/educational prototype and is **not** intended for clinical decisions, diagnosis, or treatment.
+- This project is a research/educational prototype and is **not** intended for clinical decisions, diagnosis, or treatment.
 
 ## Team
 - Boopalan M.S.
@@ -87,4 +92,4 @@ jupyter notebook notebooks/cancer_protein_classification.ipynb
 - Wali Abidi
 
 ## Citation / acknowledgement
-This repository packages the Group J course project notebook and report. Dataset attribution and redistribution requirements should be checked against UniProt and BioGRID before publishing the raw data.
+This repository packages the Group J course project notebook and report. Dataset attribution and redistribution requirements should be checked against UniProt and BioGRID before publishing raw data.
