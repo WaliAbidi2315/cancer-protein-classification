@@ -1,0 +1,24 @@
+# Large source datasets and derived data
+data/raw/*.tsv
+data/raw/*.csv
+data/processed/*
+!data/raw/README.md
+
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated outputs
+reports/figures/*
+reports/tables/*
+!reports/figures/.gitkeep
+!reports/tables/.gitkeep
