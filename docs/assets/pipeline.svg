@@ -1,5 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
-<title id="title">Cancer protein classification pipeline</title><desc id="desc">Source data, data curation, feature engineering, split, benchmarking, threshold tuning, evaluation, and interpretation.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081d30"/><stop offset="1" stop-color="#123b55"/></linearGradient><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fc8d4"/></marker></defs><rect width="1200" height="380" rx="20" fill="url(#bg)"/>
-<g font-family="Arial,Helvetica,sans-serif" font-size="17" text-anchor="middle" fill="#f0f7ff"><g><rect x="35" y="60" width="190" height="95" rx="15" fill="#164966" stroke="#64c5bc"/><text x="130" y="98" font-weight="bold">1 · Source data</text><text x="130" y="126" font-size="14">UniProt + BioGRID</text></g><g><rect x="270" y="60" width="190" height="95" rx="15" fill="#164966" stroke="#64c5bc"/><text x="365" y="98" font-weight="bold">2 · Curate &amp; parse</text><text x="365" y="126" font-size="14">Reviewed Swiss-Prot</text></g><g><rect x="505" y="60" width="190" height="95" rx="15" fill="#164966" stroke="#64c5bc"/><text x="600" y="98" font-weight="bold">3 · Engineer features</text><text x="600" y="126" font-size="14">48 numeric predictors</text></g><g><rect x="740" y="60" width="190" height="95" rx="15" fill="#164966" stroke="#64c5bc"/><text x="835" y="98" font-weight="bold">4 · Split &amp; weight</text><text x="835" y="126" font-size="14">Stratified · imbalance</text></g><g><rect x="975" y="60" width="190" height="95" rx="15" fill="#164966" stroke="#64c5bc"/><text x="1070" y="98" font-weight="bold">5 · Model benchmark</text><text x="1070" y="126" font-size="14">LR · SVM · XGB · CB</text></g><g><rect x="270" y="225" width="190" height="95" rx="15" fill="#17455a" stroke="#8fb8ff"/><text x="365" y="263" font-weight="bold">6 · Threshold tuning</text><text x="365" y="291" font-size="14">Train-fold OOF · 0.30</text></g><g><rect x="505" y="225" width="190" height="95" rx="15" fill="#17455a" stroke="#8fb8ff"/><text x="600" y="263" font-weight="bold">7 · Evaluate</text><text x="600" y="291" font-size="14">ROC-AUC · recall · F1</text></g><g><rect x="740" y="225" width="190" height="95" rx="15" fill="#17455a" stroke="#8fb8ff"/><text x="835" y="263" font-weight="bold">8 · Interpret</text><text x="835" y="291" font-size="14">Importance · SHAP</text></g></g>
-<g stroke="#8fc8d4" stroke-width="3" marker-end="url(#arrow)" fill="none"><path d="M225 108H263"/><path d="M460 108H498"/><path d="M695 108H733"/><path d="M930 108H968"/><path d="M1070 155V190H365V218"/><path d="M460 272H498"/><path d="M695 272H733"/></g><text x="600" y="354" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" font-size="14" fill="#b5d2e4">Research workflow · non-clinical classification study</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+<title id="title">Cancer protein classification pipeline with branching train and locked test paths</title>
+<desc id="desc">Curated protein data branches into stratified training and locked test partitions. Training data branches into cross-validation folds for class-weighted model fitting and out-of-fold predictions used to select a recall-oriented threshold. The final model and selected threshold are evaluated once on the locked test partition.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1720"/><stop offset="1" stop-color="#102b32"/></linearGradient>
+ <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 6 3 0 6" fill="none" stroke="#69cdb3" stroke-width="1.5"/></marker>
+ <marker id="lockarr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 6 3 0 6" fill="none" stroke="#fb7185" stroke-width="1.5"/></marker>
+ <style>
+ .card{fill:#142d36;stroke:#2b5c60;stroke-width:1.5}.hi{fill:#173b3e;stroke:#42a991;stroke-width:1.7}.locked{fill:#351f2a;stroke:#e45b76;stroke-width:1.6}
+ .h{font:600 15px Inter,Arial,sans-serif;fill:#eef8f5}.s{font:12px Inter,Arial,sans-serif;fill:#a8c7c0}.n{font:700 11px ui-monospace,monospace;fill:#63d6b8}.wire{fill:none;stroke:#69cdb3;stroke-width:2;marker-end:url(#arr)}.lockwire{fill:none;stroke:#fb7185;stroke-width:2;stroke-dasharray:5 5;marker-end:url(#lockarr)}.tag{font:700 11px Inter,Arial,sans-serif;fill:#78cbb5}.locktag{font:700 11px Inter,Arial,sans-serif;fill:#fb91a5}
+ </style>
+</defs>
+<rect width="1200" height="520" rx="22" fill="url(#bg)"/>
+<text x="42" y="38" class="tag" letter-spacing="2">END-TO-END BIOINFORMATICS MODELLING WORKFLOW</text>
+<text x="42" y="66" class="h" font-size="22">Branching data flow · imbalance-aware, leakage-conscious evaluation</text>
+
+<!-- source and initial split -->
+<rect class="card" x="42" y="145" width="190" height="86" rx="12"/>
+<text class="n" x="58" y="168">01 · CURATE</text>
+<text class="h" x="58" y="192">Protein dataset</text>
+<text class="s" x="58" y="213">UniProt + BioGRID · labels</text>
+<path class="wire" d="M232 188H270"/>
+<path class="wire" d="M270 188V128H310"/>
+<path class="lockwire" d="M270 188V300H310"/>
+
+<!-- train/test branch -->
+<rect class="hi" x="314" y="92" width="204" height="72" rx="12"/>
+<text class="n" x="330" y="115">02A · TRAINING</text>
+<text class="h" x="330" y="138">Training partition</text>
+<text class="s" x="330" y="155">Stratified 80%</text>
+<rect class="locked" x="314" y="264" width="204" height="72" rx="12"/>
+<text class="locktag" x="330" y="287">02B · HELD OUT</text>
+<text class="h" x="330" y="310">Test partition</text>
+<text class="s" x="330" y="327">Stratified 20% · locked</text>
+
+<!-- train split into CV -->
+<path class="wire" d="M518 128H552"/>
+<path class="wire" d="M552 128V91H590"/>
+<path class="wire" d="M552 128V191H590"/>
+<rect class="card" x="594" y="62" width="184" height="62" rx="11"/>
+<text class="n" x="610" y="84">03A · CV FIT FOLDS</text>
+<text class="h" x="610" y="106">Fit class-weighted models</text>
+<rect class="card" x="594" y="160" width="184" height="62" rx="11"/>
+<text class="n" x="610" y="182">03B · OOF FOLDS</text>
+<text class="h" x="610" y="204">Held-out fold predictions</text>
+
+<!-- weighting and model families -->
+<path class="wire" d="M778 93H812V128H838"/>
+<path class="wire" d="M778 191H812V128"/>
+<rect class="hi" x="842" y="92" width="170" height="72" rx="12"/>
+<text class="n" x="858" y="114">04 · IMBALANCE</text>
+<text class="h" x="858" y="137">Class weighting</text>
+<text class="s" x="858" y="155">24.4:1 · no SMOTE</text>
+<path class="wire" d="M1012 128H1030"/>
+<rect class="card" x="1034" y="92" width="124" height="72" rx="12"/>
+<text class="n" x="1048" y="114">05 · MODELS</text>
+<text class="h" x="1048" y="137">LR · SVM</text>
+<text class="s" x="1048" y="155">XGB · CatBoost</text>
+
+<!-- threshold selection from OOF -->
+<path class="wire" d="M686 222V258H790"/>
+<rect class="hi" x="794" y="230" width="218" height="68" rx="12"/>
+<text class="n" x="810" y="252">06 · THRESHOLD</text>
+<text class="h" x="810" y="275">OOF threshold selection</text>
+<text class="s" x="810" y="291">Target 80% cancer recall</text>
+
+<!-- locked test bypass -->
+<path class="lockwire" d="M416 336V416H1054V340"/>
+<text class="locktag" x="570" y="407">TEST SET REMAINS LOCKED · NOT USED FOR FITTING OR THRESHOLD SELECTION</text>
+
+<!-- final refit and evaluation -->
+<path class="wire" d="M1096 164V340"/>
+<path class="wire" d="M1012 264H1060V340"/>
+<rect class="hi" x="842" y="340" width="218" height="72" rx="12"/>
+<text class="n" x="858" y="362">07 · FINAL FIT</text>
+<text class="h" x="858" y="385">Refit on full training set</text>
+<text class="s" x="858" y="401">Apply selected threshold</text>
+<path class="wire" d="M842 376H778"/>
+<rect class="card" x="546" y="340" width="228" height="72" rx="12"/>
+<text class="n" x="562" y="362">08 · EVALUATE</text>
+<text class="h" x="562" y="385">Locked test metrics</text>
+<text class="s" x="562" y="401">PR-AUC · recall · precision · F1</text>
+<path class="wire" d="M546 376H480"/>
+<rect class="hi" x="42" y="340" width="432" height="72" rx="12"/>
+<text class="n" x="60" y="362">09 · INTERPRET</text>
+<text class="h" x="60" y="385">Compare models &amp; explain predictions</text>
+<text class="s" x="60" y="401">Specificity · confusion matrix · feature importance / SHAP</text>
+
+<text class="s" x="42" y="472">Minority class: 618 / 15,697 (3.94%) · inverse-frequency weighting · stratified 5-fold CV</text>
+<text class="s" x="42" y="493">Threshold chosen from out-of-fold training predictions; final test data used once for held-out evaluation.</text>
+</svg>
